@@ -35,3 +35,11 @@ dist-ssr
 .vscode/
 frontend/.vscode/
 backend/.vscode/
+
+backend/src/serviceAccountKey.json
+.env
+backend/.env
+frontend/.envbackend/src/serviceAccountKey.json
+.env
+backend/.env
+frontend/.env
