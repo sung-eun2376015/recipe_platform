@@ -24,7 +24,7 @@ const Login=()=>{
   };
 
     return(
-        <>
+        <div style={{maxWidth:1000,margin:"0 auto"}}>
         <Navbar2/>
         <form onSubmit={onLogin} style={{display:"flex", flexDirection:"column", justifyContent:"center",alignItems:"center",padding:"50px",marginTop:150}}>
             <div style={{margin:"10px"}}>
@@ -54,7 +54,7 @@ const Login=()=>{
                 </span>
             </div>
         </form>
-        </>
+        </div>
     )
 }
 

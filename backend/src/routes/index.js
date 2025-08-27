@@ -7,6 +7,7 @@ import User from "../models/User.js";
 import { uploadAvatar } from "../config/upload.js";
 
 
+
 const router=Router();
 
 
@@ -143,7 +144,6 @@ router.post("/register", authRequired, async (req, res) => {
 
 router.get("/myposts",authRequired,async(req,res,next)=>{
   try{
-    console.log(req.headers.authorization)
   const uid=req.user.uid;
   const posts=await Post.find({userId:uid})
     .select("_id name imgUrl")
@@ -155,5 +155,81 @@ router.get("/myposts",authRequired,async(req,res,next)=>{
     next(e);
   }
 })
+
+
+router.put('/posts/:id', authRequired, upload.single('image'), async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    // 1) ObjectId 유효성 체크
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, error: '잘못된 id 형식' });
+    }
+
+    // 2) 기존 글 조회
+    const post = await Post.findById(id);
+    if (!post) return res.status(404).json({ success: false, error: '게시글 없음' });
+
+    // 3) 권한 체크: 본인 글만 수정
+    if (post.userId !== req.user.uid) {
+      return res.status(403).json({ success: false, error: '권한 없음' });
+    }
+
+    // 4) 바디 값 파싱(FormData)
+    const { category, name, ingredients, content } = req.body;
+
+    // 5) 업데이트 객체 구성(비어있지 않은 값만 반영)
+    const update = {};
+    if (typeof category === 'string' && category.trim()) update.category = category.trim();
+    if (typeof name === 'string' && name.trim()) update.name = name.trim();
+    if (typeof ingredients === 'string') update.ingredients = ingredients; // 빈 문자열 허용
+    if (typeof content === 'string') update.content = content;             // 빈 문자열 허용
+
+    // 6) 이미지 교체(새 파일이 온 경우에만)
+    if (req.file) {
+      // 실제로는 S3/Cloudinary 업로드 후 URL 저장하는 걸 추천.
+      // 여기서는 로컬로 저장한 파일 경로를 사용.
+      update.imgUrl = `/uploads/${req.file.filename}`;
+    }
+    // 새 파일이 없으면 imgUrl은 그대로 유지됩니다.
+
+    // 7) DB 반영
+    const updated = await Post.findByIdAndUpdate(id, update, { new: true }).lean();
+
+    return res.json({ success: true, post: updated });
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.delete('/posts/:id', authRequired, async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    // 1) ObjectId 형식 검증
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, error: '잘못된 id 형식' });
+    }
+
+    // 2) 문서 조회
+    const post = await Post.findById(id);
+    if (!post) return res.status(404).json({ success: false, error: '게시글 없음' });
+
+    // 3) 권한 체크 (작성자만)
+    if (post.userId !== req.user.uid) {
+      return res.status(403).json({ success: false, error: '권한 없음' });
+    }
+
+    // 4) 삭제
+    await Post.findByIdAndDelete(id);
+
+    // (선택) 이미지 파일/클라우드 삭제 로직이 있다면 여기서 처리
+
+    return res.json({ success: true });
+  } catch (e) {
+    next(e);
+  }
+});
+
 
 export default router;

@@ -33,7 +33,7 @@ const Signup=()=>{
     }
 
     return(
-        <div>
+        <div style={{maxWidth:1000,margin:"0 auto"}}>
             <Navbar2/>
             <form onSubmit={register}
             style={{display:"flex", flexDirection:"column", justifyContent:"center",alignItems:"center",padding:"50px",marginTop:150}}>

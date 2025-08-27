@@ -43,7 +43,7 @@ const Upload=()=>{
     }
 
     return(
-        <div>
+        <div style={{maxWidth:1000,margin:"0 auto"}}>
             <Navbar2/>
             <form
                 onSubmit={onSubmit}

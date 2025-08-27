@@ -8,6 +8,7 @@ import Upload from "./pages/upload"
 import First from "./pages/first"
 import Mypage from "./pages/mypage"
 import MyPosts from "./pages/myPosts"
+import Edit from "./pages/edit";
 import "./setupAxios"
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
       <Route path="/" element={<First/>}/>
       <Route path="/myPage" element={<Mypage/>}/>
       <Route path="/myposts" element={<MyPosts/>}/>
+      <Route path="/edit/:id" element={<Edit/>}/>
     </Routes>        
     </>
   )

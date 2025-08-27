@@ -56,7 +56,7 @@ const Mypage=()=>{
         }
     }
     return(
-         <div style={{ minHeight: "100vh", background: "#fff" }}>
+         <div style={{ minHeight: "100vh", maxWidth:1000,margin:"0 auto"}}>
             <Navbar2/>
       <main
         style={{
